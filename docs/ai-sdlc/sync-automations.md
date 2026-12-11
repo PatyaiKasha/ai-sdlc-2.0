@@ -65,14 +65,27 @@ Create a Branch Ruleset in `Settings -> Rules -> Rulesets -> New branch ruleset`
 - Keep prompt fields in the dashboard minimal (pointer only). All edits to behavior go through Git PRs to `.cursor/automations/*.md`.
 
 ### Automation 1: `pr-reviewer` (Milestone 4 — starts first, comment-only)
+- **Repository Binding:** Connect to the pilot repository (`ai-sdlc.config.json` -> `project.repository`).
+- **Model Selection:** Configure a distinct reviewer model from the implementer model if Cursor Automations Dashboard supports per-automation model selection (record result in Section 5 Spike Table).
 - **Trigger:** GitHub `pull_request` on events `opened`, `reopened`, `labeled` (`ai-review`).
-  - **OFF:** `synchronize` / `push` triggers.
-  - **Ignore filter:** PRs with label `skip-ai-review`.
-- **Dashboard Prompt:**
+  - **OFF:** `synchronize` / `push` triggers (prevents credit burn and automation loops).
+  - **Ignore filter:** PRs with label `skip-ai-review` (matching `github.labels.skipAiReview` in `ai-sdlc.config.json`).
+- **Dashboard Prompt (Pointer Only):**
   > Follow the instructions in `.cursor/automations/pr-reviewer.md` strictly, loading repository configuration from `ai-sdlc.config.json`.
-- **Allowed Tools:** Read repository, read PR diff & CI statuses, post PR inline comments / PR comments, `memory` (key: `review-lessons`).
-- **Explicitly Disabled Tools:** `approve PR`, `merge PR`, `push` to any branch, create PR, edit/delete files, Slack, external webhooks/publications.
-- **Green Path:** Zero comments if no `blocking` or `suggestion` issues exist.
+- **Allowed Tools:** Read repository, read PR diff & CI statuses, post PR inline comments / PR comments (`COMMENT` event only), `memory` (key: `review-lessons`).
+- **Explicitly Disabled Tools:** `approve PR`, `merge PR`, `push` to any branch, create/edit PR, edit/delete files, Slack, external webhooks/publications.
+- **Green Path:** Zero comments if no `blocking` or `suggestion` issues exist (no "LGTM", no approve).
+
+#### Milestone 4 Verification Checklist (3 Test PRs + Non-Retrigger)
+Before enabling write-capable automations in Milestone 5, verify `pr-reviewer` in Cursor Dashboard against 3 test PRs:
+
+| Check | Test PR Scenario | Expected `pr-reviewer` Behavior | Status |
+|---|---|---|---|
+| **PR-1 (Defect: Fail-Loud)** | PR introducing a silent default fallback instead of explicit validation error | Posts targeted inline Conventional Comment (`blocking` or `suggestion`); no push/approve/merge | [ ] |
+| **PR-2 (Defect: Intent Mismatch)** | PR missing or contradicting an Acceptance Criterion in `docs/intents/{JIRA-KEY}.md` | Posts targeted inline Conventional Comment (`blocking` or `suggestion`) citing the intent gap; no push/approve/merge | [ ] |
+| **PR-3 (Green Path)** | Clean, well-tested PR conforming to `intent.md`, exact npm, and CRLF | Posts **0 comments** (complete silence) and does **not** approve | [ ] |
+| **Non-Retrigger (`push`)** | Push an additional commit (`git push`) to an open test PR branch | Does **not** auto-trigger `pr-reviewer` (`synchronize` disabled) | [ ] |
+| **Label Gate (`ai-review` / `skip-ai-review`)** | Apply `skip-ai-review` (no comments), then remove it and apply `ai-review` | Skips cleanly when `skip-ai-review` is set; runs once when `ai-review` is applied | [ ] |
 
 ### Automation 2: `pr-comment-fixer` (Milestone 5 — branch-scoped edits)
 - **Rollout Gate:** Enable only after `pr-reviewer` is stable. Run first test on 1 PR in comment-only plan mode before enabling branch push.
@@ -118,8 +131,11 @@ Create a Branch Ruleset in `Settings -> Rules -> Rulesets -> New branch ruleset`
 
 ## 5. Cloud Environment Spike Checklist (Start of Milestone 4)
 
-Before building Milestone 5, verify and record results below:
-- [ ] Package manager version (`pnpm`) and `commands.verify` work cleanly in Cursor cloud runtime.
-- [ ] Separate model selection per automation (e.g. reviewer on distinct model) confirmed or limitation documented.
-- [ ] Atlassian MCP connectivity from cloud automation verified (or webhook payload fallback activated).
-- [ ] Monthly spending limit active and verified.
+Before building Milestone 5, verify and record actual cloud runtime results below:
+
+| Spike Item | Status | Observed Result / Configuration | Impact / Fallback for Milestone 5 |
+|---|---|---|---|
+| Package manager (`pnpm`) & `commands.verify` in Cursor cloud runtime | [ ] Pending | _Record Node/pnpm version and `commands.verify` exit code_ | _Configure cloud environment setup script if `pnpm` is missing_ |
+| Separate model selection per automation (`pr-reviewer` vs implementer) | [ ] Pending | _Confirm per-automation model selector or document platform limit_ | _Keep distinct reviewer model if available; otherwise document single-model baseline_ |
+| Atlassian MCP connectivity from cloud automation | [ ] Pending | _Test Jira issue read + 1 comment from cloud runtime_ | _If unavailable, read `summary`/`description` directly from Jira Automation webhook payload (Section 4)_ |
+| Monthly spending limit in Cursor Billing / Automations | [ ] Pending | _Record configured monthly cap and alert threshold_ | _Required gate before enabling `pr-comment-fixer` and `jira-draft-pr`_ |

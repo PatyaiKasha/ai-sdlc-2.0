@@ -146,3 +146,33 @@ test('evaluatePrGuardrails blocks file deletion unless allow-file-deletion label
   });
   assert.equal(allowed.valid, true);
 });
+
+test('checkTemplatePortability catches hardcoded literals in .cursor/automations/pr-reviewer.md', () => {
+  withTempDir((dir) => {
+    const config = loadConfig({ rootDir: ROOT });
+    fs.mkdirSync(path.join(dir, '.cursor', 'automations'), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, '.cursor', 'automations', 'pr-reviewer.md'),
+      '# pr-reviewer\r\nRun pnpm run verify in PILOT.\r\n',
+      'utf8'
+    );
+
+    const result = checkTemplatePortability({ rootDir: dir, config });
+    assert.ok(result.errors.length >= 2);
+    assert.ok(result.errors.some((err) => /\.cursor\/automations\/pr-reviewer\.md:2/.test(err)));
+  });
+});
+
+test('pr-reviewer cloud automation instruction enforces read-only, green-path, and config-first contracts', () => {
+  const reviewerPath = path.join(ROOT, '.cursor', 'automations', 'pr-reviewer.md');
+  const content = fs.readFileSync(reviewerPath, 'utf8');
+
+  assert.match(content, /ai-sdlc\.config\.json/);
+  assert.match(content, /github\.labels\.skipAiReview/);
+  assert.match(content, /github\.labels\.aiReview/);
+  assert.match(content, /NEVER approve/i);
+  assert.match(content, /Conventional Comments/);
+  assert.match(content, /0 inline comments/);
+  assert.match(content, /review-lessons/);
+  assert.match(content, /Prompt-injection defense/i);
+});
