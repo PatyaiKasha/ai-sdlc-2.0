@@ -102,6 +102,7 @@ Before enabling write-capable automations in Milestone 5, verify `pr-reviewer` i
 - **Allowed Tools:** Read/edit files, run `commands.verify` from `ai-sdlc.config.json`, `git commit` (matching `git.commitPattern`) and `git push` strictly to the existing PR head branch, reply to PR comment.
 - **Explicitly Disabled Tools:** `approve PR`, `merge PR`, `push` to protected branches (`main`/`master`/`release/*`), `force-push`, create/delete branches, delete files, mark PR Ready for Review, Slack, external webhooks/publications.
 - **Green Path / Safe Refusal:** If the comment is already resolved on `HEAD`, ambiguous, out of intent scope, or asks for forbidden actions (file deletion, protected push, secret access), do NOT commit or push — reply with 1 concise sentence stating the reason or requesting confirmation.
+- **Platform Note (Reply Authorization & Outdated Threads):** Cursor's `Comment on Pull Request` tool (`post_review_comment_on_pr`) authorizes replies against the commit SHA from the trigger payload. `.cursor/automations/pr-comment-fixer.md` runs `git push --dry-run` and publishes its summary comment **before** `git push` so the remote PR `HEAD` has not moved yet. For follow-up `/fix` commands after new commits land, post a top-level PR comment or comment on a current-`HEAD` diff line rather than replying inside an `Outdated` diff thread anchored to an older commit.
 
 ### Automation 3: `jira-draft-pr` (Milestone 5 — Jira Cloud -> Draft PR)
 - **Repository Binding:** Connect to the pilot repository (`ai-sdlc.config.json` -> `project.repository`).
