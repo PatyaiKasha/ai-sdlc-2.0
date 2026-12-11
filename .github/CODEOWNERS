@@ -1,0 +1,11 @@
+# Keep in sync with github.codeowners in ai-sdlc.config.json.
+* @PatyaiKasha
+
+# Critical AI-SDLC governance & automation files
+/AGENTS.md @PatyaiKasha
+/ai-sdlc.config.json @PatyaiKasha
+/ai-sdlc.config.schema.json @PatyaiKasha
+/.cursor/ @PatyaiKasha
+/.github/ @PatyaiKasha
+/.githooks/ @PatyaiKasha
+/scripts/ @PatyaiKasha

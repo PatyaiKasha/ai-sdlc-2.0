@@ -1,0 +1,78 @@
+{
+  "$schema": "./ai-sdlc.config.schema.json",
+  "schemaVersion": 1,
+  "project": {
+    "name": "ai-sdlc-2.0",
+    "repository": "PatyaiKasha/ai-sdlc-2.0",
+    "description": "Universal AI-SDLC template for Cursor and Cursor Automations"
+  },
+  "stack": {
+    "language": "TypeScript",
+    "framework": "Next.js",
+    "runtime": "Node.js",
+    "packageManager": "pnpm"
+  },
+  "git": {
+    "baseBranch": "main",
+    "protectedBranches": [
+      "main",
+      "master",
+      "release/*"
+    ],
+    "branchPattern": "^[A-Z][A-Z0-9]+-[0-9]+_[a-z0-9][a-z0-9-]*$",
+    "branchExample": "PILOT-101_validate-items-limit",
+    "commitPattern": "^[A-Z][A-Z0-9]+-[0-9]+ [A-Z][^\\r\\n]{2,100}$",
+    "commitExample": "PILOT-101 Add limit query validation"
+  },
+  "jira": {
+    "provider": "jira-cloud",
+    "projectKey": "PILOT",
+    "readyStatus": "Ready for AI",
+    "triggerLabel": "ai-sdlc"
+  },
+  "github": {
+    "codeowners": [
+      "@PatyaiKasha"
+    ],
+    "labels": {
+      "aiReview": "ai-review",
+      "skipAiReview": "skip-ai-review",
+      "allowFileDeletion": "allow-file-deletion"
+    }
+  },
+  "commands": {
+    "install": "pnpm install --frozen-lockfile",
+    "lint": "pnpm run lint",
+    "typecheck": "pnpm run typecheck",
+    "test": "pnpm run test",
+    "build": "pnpm run build",
+    "verify": "pnpm run verify",
+    "evals": "pnpm run evals"
+  },
+  "guardrails": {
+    "exactNpmVersions": true,
+    "lineEndings": "crlf",
+    "forbidFileDeletionWithoutLabel": true,
+    "requireIntentDoc": true,
+    "intentsDir": "docs/intents",
+    "portabilityScanPaths": [
+      "AGENTS.md",
+      ".cursor/rules",
+      ".cursor/agents",
+      ".cursor/commands",
+      ".cursor/automations"
+    ],
+    "portabilityForbiddenLiterals": [
+      "next.js",
+      "nextjs",
+      "pnpm"
+    ],
+    "exactVersionIgnorePaths": [
+      "evals/cases"
+    ],
+    "crlfExemptPaths": [
+      ".githooks/",
+      "evals/cases/"
+    ]
+  }
+}

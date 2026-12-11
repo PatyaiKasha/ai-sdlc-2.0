@@ -1,0 +1,25 @@
+{
+  "name": "ai-sdlc-template",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Universal AI-SDLC template for Cursor and Cursor Automations",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "hooks:install": "git config core.hooksPath .githooks",
+    "check:config": "node scripts/load-config.mjs",
+    "check:exact-versions": "node scripts/check-exact-versions.mjs",
+    "check:crlf": "node scripts/check-crlf.mjs",
+    "check:portability": "node scripts/check-template-portability.mjs",
+    "lint": "node scripts/lint-template.mjs",
+    "typecheck": "node scripts/load-config.mjs --strict",
+    "test": "node --test scripts/*.test.mjs",
+    "build": "node scripts/build-check.mjs",
+    "verify": "node scripts/verify.mjs",
+    "evals": "node scripts/run-evals.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
