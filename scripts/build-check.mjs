@@ -25,6 +25,7 @@ const REQUIRED_FOUNDATION_FILES = [
   '.cursor/commands/verify.md',
   '.cursor/commands/self-review.md',
   '.cursor/commands/open-draft-pr.md',
+  '.cursor/automations/pr-reviewer.md',
   '.cursor/mcp.json.example',
   '.githooks/commit-msg',
   '.githooks/pre-push',
