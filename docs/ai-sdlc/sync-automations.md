@@ -54,7 +54,7 @@ Create a Branch Ruleset in `Settings -> Rules -> Rulesets -> New branch ruleset`
    ```bash
    pnpm run verify
    ```
-3. Configure local **Atlassian MCP** in Cursor (`.cursor/mcp.json` or Cursor user settings — never commit tokens to Git) so `/start-task` can read Jira Cloud issues.
+3. Configure local **Atlassian MCP** in Cursor so `/start-task` can read Jira Cloud issues: copy `.cursor/mcp.json.example` to `.cursor/mcp.json` (already listed in `.gitignore` — never commit tokens or local MCP configs to Git) and complete Atlassian OAuth sign-in in Cursor MCP settings.
 
 ---
 
