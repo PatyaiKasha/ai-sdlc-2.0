@@ -216,6 +216,10 @@ test('pr-comment-fixer cloud automation instruction enforces branch-scoped, /fix
   assert.match(content, /Prompt-injection defense/i);
   assert.match(content, /git push --dry-run/);
   assert.match(content, /BEFORE `git push`/);
+  assert.match(content, /Reply publication gate/i);
+  assert.match(content, /at least one reply channel/i);
+  assert.match(content, /NOT\*\* proceed to Step 8/i);
+  assert.match(content, /NOT\*\* execute `git push`/i);
 });
 
 test('jira-draft-pr cloud automation instruction enforces webhook, MCP/fallback, Draft-only, and fail-loud contracts', () => {

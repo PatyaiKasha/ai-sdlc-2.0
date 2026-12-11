@@ -71,5 +71,6 @@ Respect the tools enabled in the Cursor Automations Dashboard:
      - Short summary of the fix applied
      - Commit SHA (`<short-sha>`) and commit subject
      - Exact `commands.verify` command and exit status (`0`)
-   - If `post_review_comment_on_pr` still fails because the triggering `/fix` reply was posted inside an already-outdated inline diff thread anchored to an older commit, attempt posting a top-level PR comment via `gh pr comment <pr-number> --body "<reply>"` (when `gh` is authenticated in the runtime), then proceed to Step 8.
-8. **Push strictly to existing PR head branch:** Execute `git push origin <pr-head-branch>`. Never use `--force`, and never push to `git.baseBranch` or `git.protectedBranches`.
+   - If `post_review_comment_on_pr` fails (including when the triggering `/fix` reply was posted inside an already-outdated inline diff thread anchored to an older commit), attempt posting a top-level PR comment via `gh pr comment <pr-number> --body "<reply>"` (when `gh` is authenticated in the runtime).
+   - **Reply publication gate (fail-loud):** Proceed to Step 8 **only** when at least one reply channel (`post_review_comment_on_pr` or `gh pr comment`) succeeds. If **both** channels fail, do **NOT** proceed to Step 8 — do **NOT** execute `git push`. Abort immediately, log the exact error output from each failed attempt, and terminate the run with a non-zero exit status.
+8. **Push strictly to existing PR head branch:** Execute `git push origin <pr-head-branch>` **only after** Step 7's reply publication gate passes. Never use `--force`, and never push to `git.baseBranch` or `git.protectedBranches`.
