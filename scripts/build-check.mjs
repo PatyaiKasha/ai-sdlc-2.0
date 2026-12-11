@@ -26,6 +26,8 @@ const REQUIRED_FOUNDATION_FILES = [
   '.cursor/commands/self-review.md',
   '.cursor/commands/open-draft-pr.md',
   '.cursor/automations/pr-reviewer.md',
+  '.cursor/automations/pr-comment-fixer.md',
+  '.cursor/automations/jira-draft-pr.md',
   '.cursor/mcp.json.example',
   '.githooks/commit-msg',
   '.githooks/pre-push',

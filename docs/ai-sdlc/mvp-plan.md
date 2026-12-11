@@ -63,8 +63,8 @@
 | **Milestone 1:** Фундамент шаблона, конфиг и механизмы контроля | Done | `PILOT-1` | — (инициализация шаблона) | PR #1 (merged) |
 | **Milestone 2:** Локальные агенты-роли и команды IDE | Done | `PILOT-2` | `docs/intents/PILOT-2.md` | PR #2 (merged) |
 | **Milestone 3:** Evals на агентов | Done | `PILOT-3` | `docs/intents/PILOT-3.md` | PR #3 (merged) |
-| **Milestone 4:** Облачная автоматизация `pr-reviewer` | In Review | `PILOT-4` | `docs/intents/PILOT-4.md` | `PILOT-4_cloud-pr-reviewer` |
-| **Milestone 5:** Облачные автоматизации `pr-comment-fixer` и `jira-draft-pr` | Todo | — | — | — |
+| **Milestone 4:** Облачная автоматизация `pr-reviewer` | Done | `PILOT-4` | `docs/intents/PILOT-4.md` | PR #4 (merged) |
+| **Milestone 5:** Облачные автоматизации `pr-comment-fixer` и `jira-draft-pr` | In Review | `PILOT-5` | `docs/intents/PILOT-5.md` | `PILOT-5_cloud-fixer-and-jira-draft-pr` |
 
 **Milestone 1: Фундамент шаблона, конфиг и механизмы контроля**
 - **Результат:** очистка от `openspec/`, `.cursor/commands/opsx-*`, `.cursor/skills/openspec-*`, `.claude/`, `.devin/`, `.agents/`; инициализация Git и подключение тестового Next.js/`pnpm` репозитория на GitHub; файлы `ai-sdlc.config.json`, `ai-sdlc.config.schema.json`, `scripts/load-config.mjs` (fail-loud на отсутствующих полях), `AGENTS.md`, `.cursor/rules/00-core.mdc`, `.cursor/rules/10-git-and-safety.mdc`, `.cursor/rules/20-code-quality.mdc`, `docs/intents/TEMPLATE.md`, `docs/ai-sdlc/sync-automations.md`; механизмы ограничений — `.npmrc` (`save-exact=true`), `.gitattributes` + `.editorconfig` (CRLF), `.githooks/commit-msg` и `.githooks/pre-push`, скрипты `scripts/check-exact-versions.mjs`, `scripts/check-crlf.mjs`, `scripts/check-template-portability.mjs`, CI workflow `.github/workflows/ai-guardrails.yml` (ветка, коммиты, exact npm, CRLF, запрет удалений без метки `allow-file-deletion`, `verify`), `.github/CODEOWNERS`; настройки GitHub — Repository Ruleset на `main` (запрет прямого push/force-push/удаления, обязательный PR + 1 approval от CODEOWNER + зелёный CI, выключен auto-merge).

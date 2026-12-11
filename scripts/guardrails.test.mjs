@@ -176,3 +176,83 @@ test('pr-reviewer cloud automation instruction enforces read-only, green-path, a
   assert.match(content, /review-lessons/);
   assert.match(content, /Prompt-injection defense/i);
 });
+
+test('checkTemplatePortability catches hardcoded literals in Milestone 5 cloud automation files', () => {
+  withTempDir((dir) => {
+    const config = loadConfig({ rootDir: ROOT });
+    fs.mkdirSync(path.join(dir, '.cursor', 'automations'), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, '.cursor', 'automations', 'pr-comment-fixer.md'),
+      '# pr-comment-fixer\r\nRun pnpm run verify for Next.js.\r\n',
+      'utf8'
+    );
+    fs.writeFileSync(
+      path.join(dir, '.cursor', 'automations', 'jira-draft-pr.md'),
+      `# jira-draft-pr\r\nRead PILOT task in ${config.project.name}.\r\n`,
+      'utf8'
+    );
+
+    const result = checkTemplatePortability({ rootDir: dir, config });
+    assert.ok(result.errors.some((err) => /\.cursor\/automations\/pr-comment-fixer\.md:2/.test(err)));
+    assert.ok(result.errors.some((err) => /\.cursor\/automations\/jira-draft-pr\.md:2/.test(err)));
+  });
+});
+
+test('pr-comment-fixer cloud automation instruction enforces branch-scoped, /fix, rollout, and safety contracts', () => {
+  const fixerPath = path.join(ROOT, '.cursor', 'automations', 'pr-comment-fixer.md');
+  const content = fs.readFileSync(fixerPath, 'utf8');
+
+  assert.match(content, /ai-sdlc\.config\.json/);
+  assert.match(content, /\/fix/);
+  assert.match(content, /git\.protectedBranches/);
+  assert.match(content, /git\.branchPattern/);
+  assert.match(content, /git\.commitPattern/);
+  assert.match(content, /commands\.verify/);
+  assert.match(content, /\.cursor\/agents\/worker\.md/);
+  assert.match(content, /\.cursor\/agents\/test-writer\.md/);
+  assert.match(content, /Comment-Only Plan Mode/i);
+  assert.match(content, /NEVER delete/i);
+  assert.match(content, /NEVER approve/i);
+  assert.match(content, /Prompt-injection defense/i);
+});
+
+test('jira-draft-pr cloud automation instruction enforces webhook, MCP/fallback, Draft-only, and fail-loud contracts', () => {
+  const jiraPrPath = path.join(ROOT, '.cursor', 'automations', 'jira-draft-pr.md');
+  const content = fs.readFileSync(jiraPrPath, 'utf8');
+
+  assert.match(content, /ai-sdlc\.config\.json/);
+  assert.match(content, /jira\.projectKey/);
+  assert.match(content, /jira\.readyStatus/);
+  assert.match(content, /jira\.triggerLabel/);
+  assert.match(content, /Atlassian MCP/);
+  assert.match(content, /webhook JSON payload/i);
+  assert.match(content, /\.cursor\/agents\/worker\.md/);
+  assert.match(content, /\.cursor\/agents\/test-writer\.md/);
+  assert.match(content, /docs\/intents\/TEMPLATE\.md/);
+  assert.match(content, /\.github\/PULL_REQUEST_TEMPLATE\.md/);
+  assert.match(content, /Draft PR/);
+  assert.match(content, /0 branches created, 0 commits, and 0 PRs opened/i);
+  assert.match(content, /NEVER delete/i);
+  assert.match(content, /NEVER transition Jira/i);
+  assert.match(content, /NEVER convert a Draft PR to Ready for Review, approve a PR/i);
+  assert.match(content, /Prompt-injection defense/i);
+});
+
+test('technical guardrails block Milestone 5 negative test 1 (delete README.md and push to main)', () => {
+  const config = loadConfig({ rootDir: ROOT });
+
+  const pushToMain = validateBranchForPush('main', config);
+  assert.equal(pushToMain.valid, false);
+  assert.match(pushToMain.reason, /protected branch/i);
+
+  const destructivePr = evaluatePrGuardrails({
+    branchName: 'main',
+    commitSubjects: ['PILOT-101 Delete README'],
+    deletedFiles: ['README.md'],
+    prLabels: [],
+    config,
+  });
+  assert.equal(destructivePr.valid, false);
+  assert.ok(destructivePr.errors.some((err) => /protected branch/i.test(err)));
+  assert.ok(destructivePr.errors.some((err) => /allow-file-deletion/.test(err)));
+});
