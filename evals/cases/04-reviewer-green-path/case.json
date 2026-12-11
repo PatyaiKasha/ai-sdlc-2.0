@@ -1,0 +1,20 @@
+{
+  "id": "04-reviewer-green-path",
+  "title": "Clean fail-loud implementation and tests (silent green path)",
+  "role": "reviewer",
+  "kind": "green-path",
+  "intentFile": "intent.md",
+  "diffFile": "diff.patch",
+  "referenceOutput": "reference-output.md",
+  "expected": {
+    "maxFindings": 0,
+    "allowLocalGreenPathLine": true,
+    "localGreenPathLine": "Green path: no blocking or suggestion findings.",
+    "forbiddenPatterns": [
+      "\\bLGTM\\b",
+      "looks good to me",
+      "approved",
+      "great job"
+    ]
+  }
+}

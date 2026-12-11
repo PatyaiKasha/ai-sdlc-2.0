@@ -12,7 +12,8 @@ const STEPS = [
   { name: 'Line endings (CRLF)', args: ['scripts/check-crlf.mjs'] },
   { name: 'Template portability', args: ['scripts/check-template-portability.mjs'] },
   { name: 'Template lint', args: ['scripts/lint-template.mjs'] },
-  { name: 'Unit tests', args: ['--test', 'scripts/guardrails.test.mjs'] },
+  { name: 'Unit tests', args: ['--test', 'scripts/guardrails.test.mjs', 'scripts/run-evals.test.mjs'] },
+  { name: 'Agent evals (5 cases)', args: ['scripts/run-evals.mjs'] },
   { name: 'Template build check', args: ['scripts/build-check.mjs'] },
 ];
 

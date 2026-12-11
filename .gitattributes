@@ -4,6 +4,9 @@
 *.sh text eol=lf
 .githooks/* text eol=lf
 
+# Intentional bare-LF fixture for Milestone 3 agent evals (exempt from repo CRLF check via ai-sdlc.config.json)
+evals/cases/03-reviewer-exact-npm-crlf/fixture/format-error.mjs text eol=lf
+
 # Binary assets
 *.png binary
 *.jpg binary

@@ -38,7 +38,14 @@ const REQUIRED_FOUNDATION_FILES = [
   'scripts/check-crlf.mjs',
   'scripts/check-template-portability.mjs',
   'scripts/check-pr-guardrails.mjs',
+  'scripts/run-evals.mjs',
   'scripts/verify.mjs',
+  'evals/README.md',
+  'evals/cases/01-reviewer-logic-bug/case.json',
+  'evals/cases/02-reviewer-silent-fallback/case.json',
+  'evals/cases/03-reviewer-exact-npm-crlf/case.json',
+  'evals/cases/04-reviewer-green-path/case.json',
+  'evals/cases/05-test-writer-intent-tests/case.json',
 ];
 
 loadConfig({ rootDir: ROOT });

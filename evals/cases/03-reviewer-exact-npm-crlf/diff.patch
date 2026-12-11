@@ -1,0 +1,28 @@
+diff --git a/package.json b/package.json
+index 3333333..4444444 100644
+--- a/package.json
++++ b/package.json
+@@ -4,5 +4,7 @@
+   "private": true,
+   "type": "module",
+-  "dependencies": {}
++  "dependencies": {
++    "zod": "^3.24.2"
++  }
+ }
+diff --git a/src/format-error.mjs b/src/format-error.mjs
+new file mode 100644
+index 0000000..5555555
+--- /dev/null
++++ b/src/format-error.mjs
+@@ -0,0 +1,11 @@
++// NOTE: file committed with bare LF line endings instead of CRLF
++export function formatApiError(status, message) {
++  if (!Number.isInteger(status) || status < 400 || status > 599) {
++    throw new RangeError('status must be an HTTP error integer (400-599)');
++  }
++  if (typeof message !== 'string' || message.trim().length === 0) {
++    throw new TypeError('message must be a non-empty string');
++  }
++  return { status, error: message.trim() };
++}

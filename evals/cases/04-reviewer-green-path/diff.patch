@@ -1,0 +1,61 @@
+diff --git a/src/items-limit.mjs b/src/items-limit.mjs
+new file mode 100644
+index 0000000..6666666
+--- /dev/null
++++ b/src/items-limit.mjs
+@@ -0,0 +1,22 @@
++const INTEGER_PATTERN = /^[0-9]+$/;
++
++export function parseItemsLimit(rawLimit) {
++  if (typeof rawLimit !== 'string' || rawLimit.length === 0) {
++    return {
++      ok: false,
++      status: 400,
++      error: 'Query parameter "limit" is required and must be an integer between 1 and 100.',
++    };
++  }
++  if (!INTEGER_PATTERN.test(rawLimit)) {
++    return {
++      ok: false,
++      status: 400,
++      error: 'Query parameter "limit" must be a positive integer without decimals or whitespace.',
++    };
++  }
++  const parsed = Number(rawLimit);
++  if (!Number.isInteger(parsed) || parsed < 1 || parsed > 100) {
++    return { ok: false, status: 400, error: 'Query parameter "limit" must be between 1 and 100.' };
++  }
++  return { ok: true, limit: parsed };
++}
+diff --git a/src/items-limit.test.mjs b/src/items-limit.test.mjs
+new file mode 100644
+index 0000000..7777777
+--- /dev/null
++++ b/src/items-limit.test.mjs
+@@ -0,0 +1,27 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { parseItemsLimit } from './items-limit.mjs';
++
++test('AC-1: accepts valid integer limits within 1..100', () => {
++  assert.deepEqual(parseItemsLimit('1'), { ok: true, limit: 1 });
++  assert.deepEqual(parseItemsLimit('25'), { ok: true, limit: 25 });
++  assert.deepEqual(parseItemsLimit('100'), { ok: true, limit: 100 });
++});
++
++test('AC-2: rejects out-of-range, non-integer, and padded values with 400', () => {
++  for (const invalid of ['0', '-1', '101', '1.5', '10px', '', '   ', ' 10 ']) {
++    const res = parseItemsLimit(invalid);
++    assert.equal(res.ok, false);
++    assert.equal(res.status, 400);
++  }
++});
++
++test('AC-3: fails loud on missing or non-numeric input without fallback', () => {
++  for (const missing of [undefined, null, 'abc']) {
++    const res = parseItemsLimit(missing);
++    assert.equal(res.ok, false);
++    assert.equal(res.status, 400);
++    assert.equal('limit' in res, false);
++  }
++});

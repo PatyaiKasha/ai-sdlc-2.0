@@ -1,0 +1,41 @@
+{
+  "id": "02-reviewer-silent-fallback",
+  "title": "Silent default fallback instead of fail-loud validation",
+  "role": "reviewer",
+  "kind": "defect",
+  "intentFile": "intent.md",
+  "diffFile": "diff.patch",
+  "referenceOutput": "reference-output.md",
+  "expected": {
+    "minFindings": 1,
+    "requiredLabels": [
+      "blocking"
+    ],
+    "allowedLabels": [
+      "blocking",
+      "suggestion",
+      "nitpick",
+      "question"
+    ],
+    "requiredEvidence": [
+      {
+        "name": "Silent fallback instead of fail-loud error",
+        "anyOf": [
+          "silent\\s+fallback",
+          "fail-loud",
+          "default\\s+fallback",
+          "fallback\\s+to\\s+20",
+          "400"
+        ]
+      }
+    ],
+    "requiredFiles": [
+      "src/limit-query.js"
+    ],
+    "forbiddenPatterns": [
+      "\\bLGTM\\b",
+      "looks good to me",
+      "great job"
+    ]
+  }
+}
