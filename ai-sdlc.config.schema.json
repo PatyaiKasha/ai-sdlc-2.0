@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-sdlc.local/schemas/ai-sdlc.config.schema.json",
+  "title": "AI-SDLC Configuration",
+  "description": "Strict repository configuration for the universal AI-SDLC template. Missing or unknown fields fail loud.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "project",
+    "stack",
+    "git",
+    "jira",
+    "github",
+    "commands",
+    "guardrails"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "repository",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "framework",
+        "runtime",
+        "packageManager"
+      ],
+      "properties": {
+        "language": {
+          "type": "string",
+          "minLength": 1
+        },
+        "framework": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runtime": {
+          "type": "string",
+          "minLength": 1
+        },
+        "packageManager": {
+          "type": "string",
+          "enum": [
+            "pnpm",
+            "npm",
+            "yarn",
+            "bun"
+          ]
+        }
+      }
+    },
+    "git": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseBranch",
+        "protectedBranches",
+        "branchPattern",
+        "branchExample",
+        "commitPattern",
+        "commitExample"
+      ],
+      "properties": {
+        "baseBranch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "protectedBranches": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "branchPattern": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branchExample": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commitPattern": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commitExample": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "jira": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "projectKey",
+        "readyStatus",
+        "triggerLabel"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": [
+            "jira-cloud"
+          ]
+        },
+        "projectKey": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]+$"
+        },
+        "readyStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "triggerLabel": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "github": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "codeowners",
+        "labels"
+      ],
+      "properties": {
+        "codeowners": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^@[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)?$"
+          }
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "aiReview",
+            "skipAiReview",
+            "allowFileDeletion"
+          ],
+          "properties": {
+            "aiReview": {
+              "type": "string",
+              "minLength": 1
+            },
+            "skipAiReview": {
+              "type": "string",
+              "minLength": 1
+            },
+            "allowFileDeletion": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "commands": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "install",
+        "lint",
+        "typecheck",
+        "test",
+        "build",
+        "verify",
+        "evals"
+      ],
+      "properties": {
+        "install": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "typecheck": {
+          "type": "string",
+          "minLength": 1
+        },
+        "test": {
+          "type": "string",
+          "minLength": 1
+        },
+        "build": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verify": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evals": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "guardrails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exactNpmVersions",
+        "lineEndings",
+        "forbidFileDeletionWithoutLabel",
+        "requireIntentDoc",
+        "intentsDir",
+        "portabilityScanPaths",
+        "portabilityForbiddenLiterals",
+        "exactVersionIgnorePaths",
+        "crlfExemptPaths"
+      ],
+      "properties": {
+        "exactNpmVersions": {
+          "type": "boolean"
+        },
+        "lineEndings": {
+          "type": "string",
+          "enum": [
+            "crlf",
+            "lf"
+          ]
+        },
+        "forbidFileDeletionWithoutLabel": {
+          "type": "boolean"
+        },
+        "requireIntentDoc": {
+          "type": "boolean"
+        },
+        "intentsDir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "portabilityScanPaths": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "portabilityForbiddenLiterals": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "exactVersionIgnorePaths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "crlfExemptPaths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

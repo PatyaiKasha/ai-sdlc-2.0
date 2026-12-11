@@ -1,0 +1,20 @@
+* text=auto eol=crlf
+
+# POSIX shell scripts and Git hooks must keep LF to execute cleanly on Linux CI and Git Bash
+*.sh text eol=lf
+.githooks/* text eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.zip binary
+*.gz binary

@@ -1,0 +1,24 @@
+---
+description: Code quality standards, exact dependency versions, CRLF line endings, fail-loud design, and Conventional Comments
+alwaysApply: true
+---
+
+# Code Quality Rules
+
+1. **Fail-loud runtime behavior:**
+   - Validate all external inputs, query/body parameters, environment variables, and config files explicitly.
+   - Reject invalid or missing required inputs with explicit errors (e.g. `400 Bad Request` or thrown error).
+   - Never hide invalid input behind silent default fallbacks or empty `catch` blocks.
+2. **Exact dependency versions:**
+   - When `guardrails.exactNpmVersions` is `true`, declare exact package versions in every `package.json` (`dependencies`, `devDependencies`, `optionalDependencies`).
+   - Never use `^`, `~`, `*`, `latest`, or version ranges. Keep `save-exact=true` in `.npmrc`.
+3. **Line endings:**
+   - Maintain the line ending policy configured in `guardrails.lineEndings` (`crlf` by default, matching `.gitattributes` and `.editorconfig`).
+   - Only explicitly exempted POSIX shell/hook files (such as `.githooks/*` and `*.sh`) use LF.
+4. **Meaningful tests:**
+   - Write tests directly from acceptance criteria in `{guardrails.intentsDir}/{JIRA-KEY}.md`, covering happy paths, boundary conditions, and fail-loud error paths.
+   - Do not write trivial or tautological tests that pass even when core behavior is broken.
+5. **Review output format (Conventional Comments):**
+   - Prefix review comments with `<label>(<scope>): <message>` where `<label>` is one of `blocking`, `suggestion`, `nitpick`, or `question`.
+   - Focus on correctness, intent conformance, fail-loud handling, security, and guardrail compliance.
+   - **Green path:** If there are no `blocking` or `suggestion` findings, do not post filler comments.

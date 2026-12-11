@@ -1,0 +1,19 @@
+---
+description: Core AI-SDLC operating contract (config-first, fail-loud, intent-driven, portable template)
+alwaysApply: true
+---
+
+# Core Operating Rules
+
+1. **Read `ai-sdlc.config.json` first.** Use its `stack`, `git`, `jira`, `github`, `commands`, and `guardrails` sections for all repository-specific behavior. Never hardcode repository names, Jira project keys, framework names, or package manager commands inside rules, agents, commands, or automations.
+2. **Fail loud, never guess.**
+   - If `ai-sdlc.config.json` is invalid or incomplete, stop and report the validation error.
+   - If task requirements lack testable acceptance criteria or contain contradictions, stop and list clarifying questions rather than inventing behavior.
+3. **Intent before implementation.**
+   - Non-trivial tasks must have an intent file at `{guardrails.intentsDir}/{JIRA-KEY}.md` following `docs/intents/TEMPLATE.md`.
+   - Implementation and tests must map directly to the acceptance criteria in the intent file.
+4. **Stay inside scope.**
+   - Change only files required for the current task.
+   - Never disable linters, type checks, tests, or guardrails to make a check pass.
+5. **Verify with real commands.**
+   - Run `commands.verify` from `ai-sdlc.config.json` after changes and never claim checks passed without running them.
