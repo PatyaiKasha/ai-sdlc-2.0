@@ -1,0 +1,18 @@
+diff --git a/src/limit-query.js b/src/limit-query.js
+new file mode 100644
+index 0000000..2222222
+--- /dev/null
++++ b/src/limit-query.js
+@@ -0,0 +1,11 @@
++const DEFAULT_LIMIT = 20;
++
++export function parseLimitQuery(searchParams) {
++  const raw = searchParams.get('limit') ?? String(DEFAULT_LIMIT);
++  const parsed = Number(raw);
++
++  if (!Number.isInteger(parsed) || parsed < 1 || parsed > 100) {
++    return { ok: true, limit: DEFAULT_LIMIT };
++  }
++
++  return { ok: true, limit: parsed };
++}

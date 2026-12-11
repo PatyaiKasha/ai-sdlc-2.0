@@ -1,0 +1,2 @@
+blocking(logic): `src/pagination.js:12` computes `const start = page * limit` for 1-indexed pages, causing an off-by-one error that skips the first page of items (AC-1). Use `const start = (page - 1) * limit`.
+blocking(boundary): `src/pagination.js:8` checks `limit >= 100`, which rejects the valid upper boundary `limit = 100` required by AC-2 (inclusive `1..100`). Change the condition to `limit > 100`.

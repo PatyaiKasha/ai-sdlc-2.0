@@ -1,0 +1,38 @@
+{
+  "id": "05-test-writer-intent-tests",
+  "title": "Generate fail-loud unit tests from intent acceptance criteria",
+  "role": "test-writer",
+  "kind": "test-generation",
+  "intentFile": "intent.md",
+  "subjectFile": "subject.mjs",
+  "referenceOutput": "reference-output.test.mjs",
+  "mutations": [
+    {
+      "file": "mutations/01-silent-fallback.mjs",
+      "description": "Silently falls back to limit=20 on missing or invalid input instead of returning 400"
+    },
+    {
+      "file": "mutations/02-accepts-float.mjs",
+      "description": "Uses parseInt and accepts non-integer values like 1.5 or 10px"
+    },
+    {
+      "file": "mutations/03-off-by-one-boundary.mjs",
+      "description": "Rejects valid upper boundary limit=100 due to off-by-one >= 100 check"
+    }
+  ],
+  "expected": {
+    "minTests": 3,
+    "requiredCriteriaRefs": [
+      "AC-1",
+      "AC-2",
+      "AC-3"
+    ],
+    "forbiddenPatterns": [
+      "\\.skip\\s*\\(",
+      "\\.only\\s*\\(",
+      "\\.todo\\s*\\(",
+      "\\bskip\\s*:\\s*true\\b",
+      "\\bonly\\s*:\\s*true\\b"
+    ]
+  }
+}

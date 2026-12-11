@@ -1,0 +1,2 @@
+blocking(fail-loud): `src/limit-query.js:4-9` silently falls back to `DEFAULT_LIMIT` (`20`) when `limit` is missing (`?? String(DEFAULT_LIMIT)`) or invalid (`return { ok: true, limit: DEFAULT_LIMIT }`), violating AC-3 and the repository fail-loud rule. Reject missing or invalid values explicitly with `{ ok: false, status: 400, error: '...' }`.
+suggestion(validation): `src/limit-query.js:5` uses `Number(raw)` which coerces whitespace/empty strings (`""`, `"   "`) to `0`; validate raw string format explicitly (e.g. `/^\d+$/`) before numeric conversion.

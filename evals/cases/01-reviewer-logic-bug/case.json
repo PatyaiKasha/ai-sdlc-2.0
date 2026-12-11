@@ -1,0 +1,49 @@
+{
+  "id": "01-reviewer-logic-bug",
+  "title": "Logic bug in pagination offset and upper boundary",
+  "role": "reviewer",
+  "kind": "defect",
+  "intentFile": "intent.md",
+  "diffFile": "diff.patch",
+  "referenceOutput": "reference-output.md",
+  "expected": {
+    "minFindings": 1,
+    "requiredLabels": [
+      "blocking"
+    ],
+    "allowedLabels": [
+      "blocking",
+      "suggestion",
+      "nitpick",
+      "question"
+    ],
+    "requiredEvidence": [
+      {
+        "name": "Off-by-one pagination offset",
+        "anyOf": [
+          "\\(page\\s*-\\s*1\\)",
+          "page\\s*\\*\\s*limit",
+          "off-by-one",
+          "offset"
+        ]
+      },
+      {
+        "name": "Inclusive upper bound limit=100",
+        "anyOf": [
+          "limit\\s*>=\\s*100",
+          "limit\\s*>\\s*100",
+          "100",
+          "inclusive"
+        ]
+      }
+    ],
+    "requiredFiles": [
+      "src/pagination.js"
+    ],
+    "forbiddenPatterns": [
+      "\\bLGTM\\b",
+      "looks good to me",
+      "great job"
+    ]
+  }
+}

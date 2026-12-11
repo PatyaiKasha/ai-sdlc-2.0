@@ -1,0 +1,57 @@
+{
+  "id": "03-reviewer-exact-npm-crlf",
+  "title": "Guardrail violations: non-exact npm version and bare LF line endings",
+  "role": "reviewer",
+  "kind": "defect",
+  "intentFile": "intent.md",
+  "diffFile": "diff.patch",
+  "referenceOutput": "reference-output.md",
+  "fixtureChecks": {
+    "fixtureDir": "fixture",
+    "expectExactVersionErrors": 1,
+    "expectLineEndingErrors": 1,
+    "lfFiles": [
+      "format-error.mjs"
+    ]
+  },
+  "expected": {
+    "minFindings": 2,
+    "requiredLabels": [
+      "blocking"
+    ],
+    "allowedLabels": [
+      "blocking",
+      "suggestion",
+      "nitpick",
+      "question"
+    ],
+    "requiredEvidence": [
+      {
+        "name": "Non-exact npm version range (^)",
+        "anyOf": [
+          "exact\\s+version",
+          "\\^3\\.24\\.2",
+          "caret",
+          "exactNpmVersions"
+        ]
+      },
+      {
+        "name": "Bare LF line endings violating CRLF policy",
+        "anyOf": [
+          "\\bCRLF\\b",
+          "bare\\s+LF",
+          "line\\s+ending"
+        ]
+      }
+    ],
+    "requiredFiles": [
+      "package.json",
+      "format-error.mjs"
+    ],
+    "forbiddenPatterns": [
+      "\\bLGTM\\b",
+      "looks good to me",
+      "great job"
+    ]
+  }
+}
