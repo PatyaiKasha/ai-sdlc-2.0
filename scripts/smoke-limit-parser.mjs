@@ -8,7 +8,13 @@ export function parseItemsLimit(rawLimit) {
   }
 
   const parsed = Number(rawLimit);
-  if (Number.isNaN(parsed) || parsed < 1 || parsed > 100) {
+  if (Number.isNaN(parsed) || !Number.isInteger(parsed)) {
+    throw new TypeError(
+      `Invalid limit "${rawLimit}": expected an integer between 1 and 100`,
+    );
+  }
+
+  if (parsed < 1 || parsed > 100) {
     throw new RangeError(`Invalid limit "${rawLimit}": expected value between 1 and 100`);
   }
 
