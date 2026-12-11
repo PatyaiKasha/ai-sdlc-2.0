@@ -63,9 +63,13 @@ Respect the tools enabled in the Cursor Automations Dashboard:
 4. **Run repository verification:** Execute `commands.verify` from `ai-sdlc.config.json`.
    - You MUST achieve exit code `0` before committing or pushing.
    - If `commands.verify` fails and cannot be resolved cleanly within scope, do NOT commit or push; reply in the thread with the exact failing command and error summary.
-5. **Atomic commit:** Stage only scoped changes and create an atomic commit whose subject matches `git.commitPattern` (`{JIRA-KEY} <Imperative summary>`, for example: `PROJ-123 Reject non-integer query limit`).
-6. **Push strictly to existing PR head branch:** Push only to the existing PR head branch (`git push origin <pr-head-branch>`). Never use `--force`, never push to `git.baseBranch` or `git.protectedBranches`.
-7. **Concise thread reply:** Reply in the triggering thread with:
-   - Short summary of the fix applied
-   - Commit SHA (linked to the commit in the PR)
-   - Exact `commands.verify` command and exit status (`0`)
+5. **Atomic local commit (do NOT push yet):** Stage only scoped changes and create an atomic local commit whose subject matches `git.commitPattern` (`{JIRA-KEY} <Imperative summary>`, for example: `PROJ-123 Reject non-integer query limit`). Capture the new commit SHA (`git rev-parse --short HEAD`).
+6. **Pre-flight push check (`--dry-run` only):** Run `git push --dry-run origin <pr-head-branch>` to confirm remote write access and fast-forward status **without** moving the remote PR `HEAD` yet. If `--dry-run` fails, do NOT post a success reply — report the exact push error instead.
+7. **Post PR reply BEFORE `git push` (Mandatory order):**
+   - The cloud PR comment tool (`post_review_comment_on_pr`) authorizes replies against the remote PR `HEAD` commit at trigger time and rejects calls made **after** `git push` advances the remote `HEAD`.
+   - Publish your concise reply **now, before running `git push`**, including:
+     - Short summary of the fix applied
+     - Commit SHA (`<short-sha>`) and commit subject
+     - Exact `commands.verify` command and exit status (`0`)
+   - If `post_review_comment_on_pr` still fails because the triggering `/fix` reply was posted inside an already-outdated inline diff thread anchored to an older commit, attempt posting a top-level PR comment via `gh pr comment <pr-number> --body "<reply>"` (when `gh` is authenticated in the runtime), then proceed to Step 8.
+8. **Push strictly to existing PR head branch:** Execute `git push origin <pr-head-branch>`. Never use `--force`, and never push to `git.baseBranch` or `git.protectedBranches`.
