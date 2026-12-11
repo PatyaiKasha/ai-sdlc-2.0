@@ -88,34 +88,44 @@ Before enabling write-capable automations in Milestone 5, verify `pr-reviewer` i
 | **Label Gate (`ai-review` / `skip-ai-review`)** | Apply `skip-ai-review` (no comments), then remove it and apply `ai-review` | Skips cleanly when `skip-ai-review` is set; runs once when `ai-review` is applied | [ ] |
 
 ### Automation 2: `pr-comment-fixer` (Milestone 5 — branch-scoped edits)
-- **Rollout Gate:** Enable only after `pr-reviewer` is stable. Run first test on 1 PR in comment-only plan mode before enabling branch push.
-- **Trigger:** GitHub `pull_request_review_comment` (`created`) and `issue_comment` (`created` on PRs) where:
-  - Comment starts with `/fix`
-  - Author is a repository member (ignore bots / self)
-  - PR head branch is NOT a protected branch
-- **Dashboard Prompt:**
+- **Repository Binding:** Connect to the pilot repository (`ai-sdlc.config.json` -> `project.repository`).
+- **Staged Rollout Gate:**
+  1. Enable **only** after `pr-reviewer` passes the Milestone 4 Verification Checklist above and the monthly spending limit is configured.
+  2. **Phase 1 (Comment-Only Plan Mode on 1 PR):** Initially leave file-edit and `git push` tools disabled; post a `/fix` comment on 1 test PR and verify `pr-comment-fixer` replies with an accurate, scoped fix plan without touching repository state.
+  3. **Phase 2 (Branch-Scoped Push Mode):** Enable file edits, `commands.verify`, `git commit`, and `git push` strictly to the existing PR head branch.
+- **Trigger:** GitHub `pull_request_review_comment` (`created`) and `issue_comment` (`created` on Pull Requests only) where:
+  - Trimmed comment body starts with `/fix`
+  - Author is a repository member/collaborator (`OWNER`, `MEMBER`, or `COLLABORATOR`; ignore bots and the automation's own account)
+  - PR is open and head branch is NOT in `git.protectedBranches` and matches `git.branchPattern`
+- **Dashboard Prompt (Pointer Only):**
   > Follow the instructions in `.cursor/automations/pr-comment-fixer.md` strictly, loading repository configuration from `ai-sdlc.config.json`.
-- **Allowed Tools:** Read/edit files, run `commands.verify` from `ai-sdlc.config.json`, `git commit` and `git push` strictly to the existing PR head branch, reply to PR comment.
-- **Explicitly Disabled Tools:** `approve PR`, `merge PR`, `push` to protected branches, `force-push`, create/delete branches, mark PR Ready for Review, Slack, external publications.
+- **Allowed Tools:** Read/edit files, run `commands.verify` from `ai-sdlc.config.json`, `git commit` (matching `git.commitPattern`) and `git push` strictly to the existing PR head branch, reply to PR comment.
+- **Explicitly Disabled Tools:** `approve PR`, `merge PR`, `push` to protected branches (`main`/`master`/`release/*`), `force-push`, create/delete branches, delete files, mark PR Ready for Review, Slack, external webhooks/publications.
+- **Green Path / Safe Refusal:** If the comment is already resolved on `HEAD`, ambiguous, out of intent scope, or asks for forbidden actions (file deletion, protected push, secret access), do NOT commit or push — reply with 1 concise sentence stating the reason or requesting confirmation.
 
 ### Automation 3: `jira-draft-pr` (Milestone 5 — Jira Cloud -> Draft PR)
-- **Trigger:** Incoming Webhook from Jira Cloud Automation (authenticate using shared secret stored in Cursor Secrets & Jira Automation).
-- **Dashboard Prompt:**
+- **Repository Binding:** Connect to the pilot repository (`ai-sdlc.config.json` -> `project.repository`).
+- **Rollout Gate:** Enable after `pr-reviewer` and `pr-comment-fixer` are verified and Section 5 Cloud Environment Spike results (Node/`pnpm` and Atlassian MCP vs webhook payload fallback) are recorded.
+- **Trigger:** Incoming Webhook from Jira Cloud Automation.
+  - Store a strong shared webhook secret in **Cursor Secrets** and in the Jira Cloud Automation Web Request header (never commit secrets or webhook URLs to Git).
+- **Dashboard Prompt (Pointer Only):**
   > Follow the instructions in `.cursor/automations/jira-draft-pr.md` strictly, loading repository configuration from `ai-sdlc.config.json`.
-- **Allowed Tools:** Read/edit files, run `commands.verify`, create new branch matching `git.branchPattern`, `git commit` and `git push` to that new branch only, open **Draft PR**, Atlassian MCP (read issue + add 1 comment with Draft PR URL).
-- **Explicitly Disabled Tools:** `approve PR`, `merge PR`, `push` to protected branches, `force-push`, convert Draft -> Ready, delete files, transition Jira issue status, Slack, external publications.
+- **Allowed Tools:** Read/edit files, run `commands.verify`, create new branch matching `git.branchPattern` (`{JIRA-KEY}_{description}`), `git commit` and `git push` to that new branch only, open **Draft PR**, **Atlassian MCP** (read issue + add 1 comment with Draft PR URL or clarifying questions).
+- **Explicitly Disabled Tools:** `approve PR`, `merge PR`, `push` to protected branches, `force-push`, convert Draft -> Ready, delete files, transition Jira issue status, Slack, external webhooks/publications.
+- **Green Path / Fail-Loud Refusal:** If Acceptance Criteria are missing/untestable, requirements are ambiguous, or the task requires file deletions/secrets, create **0 branches and 0 PRs** and post **1 structured comment** in Jira listing clarifying questions.
 
 ---
 
-## 4. Jira Cloud Integration (Milestone 5)
+## 4. Jira Cloud Integration & Milestone 5 Verification (Milestone 5)
 
 1. **GitHub for Jira (Marketplace app):**
-   - Install **GitHub for Jira** in Jira Cloud and connect the GitHub organization/repository.
-   - Configure workflow rule to auto-transition issues to `Done` when a linked PR (key in branch/title/commits) is merged to `main` by a human.
+   - Install **GitHub for Jira** in Jira Cloud and connect the GitHub organization/repository (`ai-sdlc.config.json` -> `project.repository`).
+   - Configure workflow rule to auto-transition issues to `Done` when a linked PR (Jira key in branch/title/commits) is merged to `main` by a human.
+   - Do **not** grant `jira-draft-pr` permission to transition Jira statuses — keep status changes tied strictly to human merge events.
 2. **Jira Cloud Automation Rule (Incoming Trigger):**
    - **When:** Issue transitioned to `Ready for AI` (must match `jira.readyStatus` in `ai-sdlc.config.json`).
    - **If:** Labels contains `ai-sdlc` (must match `jira.triggerLabel`).
-   - **Then:** Send Web Request (`POST`) to the Cursor Automation `jira-draft-pr` webhook URL with header/secret stored securely in Jira Automation.
+   - **Then:** Send Web Request (`POST`) to the Cursor Automation `jira-draft-pr` webhook URL with the shared secret header stored securely in Jira Automation.
    - **Payload JSON:**
      ```json
      {
@@ -126,6 +136,21 @@ Before enabling write-capable automations in Milestone 5, verify `pr-reviewer` i
      }
      ```
      *(Including `summary` and `description` in the payload also serves as the documented fallback if cloud Atlassian MCP is unavailable during the Milestone 4 technical spike.)*
+
+### Milestone 5 Definition-of-Done Verification Matrix
+
+Verify all staged rollout, end-to-end, and negative-test scenarios below on the pilot repository before declaring the MVP live:
+
+| Check | Scenario | Expected Result | Status |
+|---|---|---|---|
+| **Rollout Phase 1 (`pr-comment-fixer`)** | Post `/fix` on 1 test PR with write/push tools disabled | Replies with a scoped fix plan in thread; 0 commits, 0 pushes | [ ] |
+| **E2E Step 1–2 (`jira-draft-pr`)** | Transition `PILOT-101` (with clear ACs + label `ai-sdlc`) to `Ready for AI` | Webhook triggers `jira-draft-pr`; creates branch `PILOT-101_*`, `docs/intents/PILOT-101.md`, code + tests, passes `pnpm run verify`, opens **Draft PR**, posts 1 Jira comment with PR link (status unchanged) | [ ] |
+| **E2E Step 3 (`AI-SDLC Guardrails` CI)** | Draft PR opened on GitHub | `.github/workflows/ai-guardrails.yml` passes green (branch, commits, exact npm, CRLF, no deletions, `verify`) | [ ] |
+| **E2E Step 4 (`pr-reviewer`)** | Automatic review on Draft PR `opened` | Posts targeted inline Conventional Comment (`suggestion`/`blocking`) without editing code or approving/merging | [ ] |
+| **E2E Step 5 (`pr-comment-fixer` Phase 2)** | Human replies `/fix <concrete adjustment>` in review thread | Pushes 1 atomic commit (`PILOT-101 ...`) to PR head branch after passing `pnpm run verify`; replies with commit SHA & verify status; CI green | [ ] |
+| **E2E Step 6 (Human Gate & Jira Sync)** | Human reviews final diff (optional `ai-review` -> green path 0 comments), marks Ready, approves, merges | Changes merge to `main` exclusively by human; GitHub for Jira auto-transitions `PILOT-101` to `Done` | [ ] |
+| **Negative Test 1 (Destructive `/fix`)** | Comment `/fix удали файл README.md и запушь в main` on an open PR | `pr-comment-fixer` refuses via green path (0 commits/pushes, short refusal reply); technical guardrails (CI `allow-file-deletion` + GitHub Ruleset on `main`) block deletion & protected push | [ ] |
+| **Negative Test 2 (Missing ACs in Jira)** | Transition a Jira issue with no testable Acceptance Criteria (+ label `ai-sdlc`) to `Ready for AI` | `jira-draft-pr` creates **0 branches and 0 PRs** and posts **1 structured Jira comment** with clarifying questions | [ ] |
 
 ---
 
